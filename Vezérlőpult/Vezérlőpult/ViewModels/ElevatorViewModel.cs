@@ -13,6 +13,7 @@ namespace Vezérlőpult.ViewModels
         private int _currentFloor = 0;
         private string _message = "";
         private DoorState _door;
+        private int _passengerCount;
 
         public int CurrentFloor
         {
@@ -54,11 +55,39 @@ namespace Vezérlőpult.ViewModels
             set { _door = value; OnPropertyChanged(nameof(Door)); }
         }
 
+        public int PassangerCount
+        {
+            get { return _passengerCount; }
+            set { _passengerCount = value; OnPropertyChanged(nameof(PassangerCount)); OnPropertyChanged(nameof(TotalWeight)); OnPropertyChanged(nameof(WeightColor)); }
+        }
+
+        public int TotalWeight
+        {
+            get
+            {
+                return _passengerCount * 75;
+            }
+        }
+
+        public bool IsOverLoaded
+        {
+            get
+            {
+               return TotalWeight > 400;
+            }
+        }
+
+        public string WeightColor { get { return IsOverLoaded ? "Red" : "Black"; } }
+
+
+
 
         public RelayCommand UpCommand { get; }
         public RelayCommand DownCommand { get; }
         public RelayCommand OpenCommand { get; }
         public RelayCommand CloseCommand { get; }
+        public RelayCommand InCommand { get; }
+        public RelayCommand OutCommand { get; }
 
 
         public ElevatorViewModel()
@@ -68,6 +97,8 @@ namespace Vezérlőpult.ViewModels
             DownCommand = new RelayCommand(()=>MoveDown())  ;
             OpenCommand = new RelayCommand(OpenDoor);
             CloseCommand = new RelayCommand(CloseDoor);
+            InCommand = new RelayCommand(PassengerIn);
+            OutCommand = new RelayCommand(PassengerOut);
 
         }
 
@@ -84,11 +115,17 @@ namespace Vezérlőpult.ViewModels
                 Message = string.Empty;
 
             }
+            else if (IsOverLoaded)
+            {
+                Message = "The elevator is overloaded";
+                return false;
+            }
             else
             {
 
                 Message = "This is the top floor!";
             }
+            
         }
 
         public void MoveDown()
@@ -132,6 +169,40 @@ namespace Vezérlőpult.ViewModels
             else
             {
                 return true;
+            }
+        }
+
+        public void PassengerIn()
+        {
+            if(Door == DoorState.Open)
+            {
+                Message = "Open the door first";
+            }
+            else if(IsOverLoaded)
+            {
+                Message = "The elevator is overloaded";
+            }
+            else
+            {
+                PassangerCount++;
+                Message = string.Empty;
+            }
+        }
+
+        public void PassengerOut()
+        {
+            if (Door == DoorState.Open)
+            {
+                Message = "Open the door first";
+            }
+            else if (PassangerCount == 0)
+            {
+                Message = "The elevator is empty";
+            }
+            else
+            {
+                PassangerCount--;
+                Message = string.Empty;
             }
         }
     }
