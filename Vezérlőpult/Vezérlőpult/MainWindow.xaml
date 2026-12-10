@@ -1,0 +1,26 @@
+﻿<Window x:Class="Vezérlőpult.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Vezérlőpult"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="{Binding FloorName}" Margin="3"/>
+            <TextBlock Text="{Binding Message}" Margin="3"/>
+        </StackPanel>
+
+
+        <StackPanel Grid.Column="1">
+            <Button Content="Up" Command="{Binding UpCommand}"/>
+            <Button Content="Down" Command="{Binding DownCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>
