@@ -12,6 +12,7 @@ namespace Vezérlőpult.ViewModels
     {
         private int _currentFloor = 0;
         private string _message = "";
+        private DoorState _door;
 
         public int CurrentFloor
         {
@@ -23,6 +24,8 @@ namespace Vezérlőpult.ViewModels
         {
             get { return _message; }
             set { _message = value; OnPropertyChanged(nameof(Message)); }
+
+          
         }
 
         public string FloorName
@@ -44,18 +47,37 @@ namespace Vezérlőpult.ViewModels
             }
         }
 
+
+        public DoorState Door
+        {
+            get { return _door; }
+            set { _door = value; OnPropertyChanged(nameof(Door)); }
+        }
+
+
         public RelayCommand UpCommand { get; }
         public RelayCommand DownCommand { get; }
+        public RelayCommand OpenCommand { get; }
+        public RelayCommand CloseCommand { get; }
+
 
         public ElevatorViewModel()
         {
+            Door = DoorState.Closed;
             UpCommand = new RelayCommand(MoveUp);
             DownCommand = new RelayCommand(()=>MoveDown())  ;
+            OpenCommand = new RelayCommand(OpenDoor);
+            CloseCommand = new RelayCommand(CloseDoor);
+
         }
 
 
         public void MoveUp()
         {
+            if (!IsReadyToMove())
+            {
+                return;
+            }
             if(CurrentFloor < 5)
             {
                 CurrentFloor++;
@@ -71,6 +93,10 @@ namespace Vezérlőpult.ViewModels
 
         public void MoveDown()
         {
+            if (!IsReadyToMove())
+            {
+                return;
+            }
             if (CurrentFloor > 0)
             {
                 CurrentFloor--;
@@ -84,5 +110,29 @@ namespace Vezérlőpult.ViewModels
             }
         }
 
+        public void OpenDoor()
+        {
+            Door = DoorState.Open;
+            Message = string.Empty;
+        }
+
+        public void CloseDoor()
+        {
+            Door = DoorState.Closed;
+            Message = string.Empty;
+        }
+
+        private bool IsReadyToMove()
+        {
+            if(Door == DoorState.Open)
+            {
+                Message = "Close the door first!";
+                    return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
     }
 }
